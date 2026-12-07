@@ -5,7 +5,7 @@ pubDate: 2026-12-03
 ---
 
 <div class="wm-meta-bar">
-<span>WM-TN-01 · Aditya Vikram Singh · 7 controlled suites, ~10,000+ trials</span>
+<span>WM-TN-01 · Aditya Vikram Singh · 6 controlled suites, ~10,000+ trials</span>
 <span>
 <a href="/notes/WM-TN-01-agent-memory.pdf">Download PDF (4 pages)</a>
 &nbsp;·&nbsp;
@@ -13,9 +13,9 @@ pubDate: 2026-12-03
 </span>
 </div>
 
-The first wave of AI memory products treated memory as storage and search: extract facts, write summaries, and inject top-k matches before the model answers. That architecture made sense when models forgot everything between turns. As frontier models strengthen and context windows widen, raw forgetting stops being the primary bottleneck. The harder problem is **decision quality under accumulated context**.
+The first wave of AI memory products treated memory as storage and search: extract facts, write summaries, and inject top-k matches before the model answers. That architecture made sense when models forgot everything between turns. As frontier models strengthen and context windows widen, raw forgetting stops being the primary bottleneck. The harder problem is **decision quality under accumulated context**. Stronger models will keep absorbing the clever patches built around today's weaknesses. What they cannot absorb is an organization's live state: which sources are still current, who said what, and what a piece of history is allowed to change.
 
-Over the past six months, I built an open-source memory governance runtime ([Agent Memory Contracts](https://github.com/avs-io/agent-memory-contracts): 23 JSON schemas, 852 collected tests), operated a live multi-model context graph across 146,000+ pages, built a 3,176-entity evidence-grounded decision workbench, and stress-tested seven core memory mechanisms across ~10,000+ controlled trials. Three numbers mark the boundary we mapped:
+Over the past six months, I built an open-source memory governance runtime ([Agent Memory Contracts](https://github.com/avs-io/agent-memory-contracts): 23 JSON schemas, 852 collected tests), operated a live multi-model context graph across 146,000+ pages, and stress-tested seven core memory mechanisms across ~10,000+ controlled trials. Three numbers mark the boundary I mapped:
 
 <div class="wm-stat-grid">
 <div class="wm-stat">
@@ -112,7 +112,7 @@ Blanket skepticism misses how large the upside is once you isolate the right uni
 
 **Procedural reuse (+23.1 to +26.7 pts).** Across 274 held-out ALFWorld tasks (9,864 episodes including corruption checks), simply retrieving a relevant past successful trajectory lifted clean task completion from 51.5% to 74.6%. Pairing retrieval with targeted location guidance pushed completion to 78.2%. Memory pays off sharply when the environment rewards repeating a working procedure.
 
-**Preserving decision-critical veto fields (+20.3 pts over fitted prose).** Across 23 multi-constraint clinical cohorts derived from public trial and drug-label data, long prose routinely buried disqualifying exceptions at the end of a paragraph, collapsing accuracy to 13.0% under truncation. Rewriting prose to fit the token budget lifted it to 43.5%, yet a compact structured packet preserving the known veto fields (serious adverse-event organ systems, sponsor, drug class) verbatim with exceptions still led by more than 20 points (63.8% without an index, 65.2% frozen indexed).
+**Preserving decision-critical veto fields (+20.3 pts over fitted prose).** Across 23 multi-constraint clinical cohorts derived from public trial and drug-label data, long prose routinely buried disqualifying exceptions at the end of a paragraph, collapsing accuracy to 13.0% under truncation. Rewriting prose to fit the token budget lifted it to 43.5%, yet a compact structured packet preserving the known veto fields (serious adverse-event organ systems, sponsor, drug class) verbatim with exceptions still led by more than 20 points (63.8% without an index, 65.2% frozen indexed). One caveat sets the scope: the same author designed both the packet schema and the grading questions, so this is a durable edge for *known* veto fields in repeatable decision classes, not evidence for query-blind compression.
 
 ## 02. Three mechanisms where simpler baselines beat Wave 1 memory
 
@@ -189,7 +189,7 @@ Operating a 146,000+ page context graph daily and running head-to-head controls 
 </div>
 </div>
 
-### The empirical map across all seven suites
+### The empirical map across all six suites
 
 <div class="wm-table-wrap">
 <table class="wm-map">
@@ -209,7 +209,7 @@ Operating a 146,000+ page context graph daily and running head-to-head controls 
 <tr>
 <td><strong>Veto-field compression</strong><br><span class="meta">23 clinical-trial cohorts</span><br><span class="wm-pill wm-pill-res">Clear leverage</span></td>
 <td>Raw prose <strong>13.0%</strong> → fitted prose <strong>43.5%</strong> → unindexed packet <strong>63.8%</strong> → frozen indexed <strong>65.2%</strong>.</td>
-<td>Preserve known disqualifying fields and exceptions verbatim with sources. Scope to repeatable decision classes, not query-blind magic.</td>
+<td>Preserve known disqualifying fields and exceptions verbatim with sources. The same author designed the schema and the grading questions, so scope this to known veto fields in repeatable decision classes, not query-blind compression.</td>
 </tr>
 <tr>
 <td><strong>Deletion-aware summaries</strong><br><span class="meta">1,280 Qs · 32 synthetic streams</span><br><span class="wm-pill wm-pill-arch">Boundary mapped</span></td>
@@ -231,11 +231,6 @@ Operating a 146,000+ page context graph daily and running head-to-head controls 
 <td>Led plain MAP-Elites on 3/5 seeds, trailed by <strong>1.32</strong> utility pts overall, slower every seed; <strong>0/10</strong> met all constraints.</td>
 <td>Keep archive diversity over rich proposer history. Hand-built mixed-precision cache hit <strong>1.00</strong> recall at 186.6 MiB vs <strong>0</strong> for early eviction.</td>
 </tr>
-<tr>
-<td><strong>Evidence-grounded matching</strong><br><span class="meta">6 decisions · 3,176-entity base</span><br><span class="wm-pill wm-pill-arch">Boundary mapped</span></td>
-<td>Ordinary reasoner <strong>7/18</strong> direct matches; curated system <strong>5/10</strong>. Draft check: raw <strong>0/2</strong>, checked <strong>1/2</strong>, edited <strong>2/2</strong>.</td>
-<td>Use provenance checks to catch subtle claim inflation in drafts; tune recall versus precision explicitly by decision cost.</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -244,28 +239,27 @@ Operating a 146,000+ page context graph daily and running head-to-head controls 
 
 The headline failure modes in agent memory are rarely dramatic crashes. They are quiet distortions that leave outputs looking polished while steering the underlying judgment off course.
 
-**Polite defaults outrank fresh evidence.** In our prospective public-company diligence test, the blank-page agent caught a lease-accounting shift in the latest earnings call (50/60). The world-model-assisted agent had cross-company links and double-counting checks yet scored 36/60. Trace inspection isolated one polite line in its brief: a suggested default inherited from prior work on a peer company. An analyst knows how to challenge a colleague's opinion. A pre-filled default looks like part of the form. Meanwhile, the raw primary archive (46/60) recovered counterparty links the fresh run missed, showing that *when* history enters matters as much as what gets retrieved.
+**Polite defaults outrank fresh evidence.** In a prospective public-company diligence test, the blank-page agent caught a lease-accounting shift in the latest earnings call (50/60). The world-model-assisted agent had cross-company links and double-counting checks yet scored 36/60. Trace inspection isolated one polite line in its brief: a suggested default inherited from prior work on a peer company. An analyst knows how to challenge a colleague's opinion. A pre-filled default looks like part of the form. Meanwhile, the raw primary archive (46/60) recovered counterparty links the fresh run missed, showing that *when* history enters matters as much as what gets retrieved.
 
-**Memory graphs manufacture self-corroboration.** Auditing our live 146,000+ page context graph caught earlier assistant hypotheses re-entering the fact table as "reported statements." On Monday, an agent speculates that a vendor revised pricing terms. By Thursday, retrieval surfaces a note stating that an earlier record reported the change. Two distinct phrasings now sit in context while independent primary witnesses remain zero. Without hard separation between primary evidence and model inference, long-lived memory stores quietly amplify their own hallucinations. The same drift appeared in our 3,176-entity workbench, where unverified drafts stretched published posts into claims about internal tests.
+**Memory graphs manufacture self-corroboration.** Auditing my live 146,000+ page context graph caught earlier assistant hypotheses re-entering the fact table as "reported statements." On Monday, an agent speculates that a vendor revised pricing terms. By Thursday, retrieval surfaces a note stating that an earlier record reported the change. Two distinct phrasings now sit in context while independent primary witnesses remain zero. Without hard separation between primary evidence and model inference, long-lived memory stores quietly amplify their own hallucinations.
 
-## 04. Four popular claims our controls killed early
+## 04. Three popular claims my controls killed early
 
-A recurring trap in applied AI is shipping a complex memory layer whose headline gain actually belongs to a simpler ingredient underneath. Running strict head-to-head controls let us cut four fashionable claims before building product debt around them:
+A recurring trap in applied AI is shipping a complex memory layer whose headline gain actually belongs to a simpler ingredient underneath. Running strict head-to-head controls let me cut three fashionable claims before building product debt around them:
 
 - **Mined failure warnings (ALFWorld):** Layering mined failure warnings onto a skip gate hit 77.4%, an easy story to sell as "learning from failure." Handing the exact same location cue as neutral positive guidance hit **78.2%** (-0.85 pts, 95% CI [-3.65, +1.82]), firing the registered stop rule. The skip gate alone (60.8%) discarded useful trajectories. Clean success reuse did the real work.
-- **Premature cross-agent routing (HiddenBench):** Across 60 multi-stream scenarios (32 streams), broadcasting everything hit **95.0%** (tying the oracle) and ordinary hybrid retrieval hit **90.0%**. Our two-hop router dropped to **78.3%** by pruning clues that mentioned entities already named in the setup. Even under paraphrased distractors, broadcast won. Routing only pays off past context overflow.
+- **Premature cross-agent routing (HiddenBench):** Across 60 multi-stream scenarios (32 streams), broadcasting everything hit **95.0%** (tying the oracle) and ordinary hybrid retrieval hit **90.0%**. My two-hop router dropped to **78.3%** by pruning clues that mentioned entities already named in the setup. Even under paraphrased distractors, broadcast won. Routing only pays off past context overflow.
 - **History-heavy search proposers (Apple Silicon KV search):** Under 40 matched verifier evaluations per arm across 5 seeds, feeding rich search history led plain MAP-Elites on 3/5 seeds but trailed by **1.32 utility points** overall, ran slower on every seed, and yielded 0/10 fully compliant finalists. A hand-built mixed-precision baseline retained the full sequence and hit **1.00** recall at 186.6 MiB while early token eviction scored zero.
-- **"Query-blind" compression claims (Clinical cohorts):** Our audit of the 65.2% vs 13.0% clinical win caught that the same author designed both the packet schema and the grading questions, aligning columns with the rubric. That sharpened the product insight immediately: structured compression is a durable +20 pt edge for *known veto fields*, not universal black-box compression.
 
 ## 05. Where the market is moving: Wave 2 memory
 
-Wave 1 of agent memory optimized for **accumulation**: capture more events, compress into summaries, and inject earlier in the prompt. Independent work across the literature is now hitting the same boundary we measured. Batu El et al. showed that exposing design agents to prior designs can underperform ignoring them. Ziming Li et al. showed that the exact same rollout-compute signal can flip sign across tasks. Newer methods on prediction-error memory updates (AdMem), regression-gated edits (GUARD), and representational anchoring in pretraining (Geometric Imprinting) converge on one shift: uncontrolled reuse hurts as often as it helps.
+Wave 1 of agent memory optimized for **accumulation**: capture more events, compress into summaries, and inject earlier in the prompt. Independent work across the literature is now hitting the same boundary I measured. Batu El et al. showed that exposing design agents to prior designs can underperform ignoring them. Ziming Li et al. showed that the exact same rollout-compute signal can flip sign across tasks. Newer methods on prediction-error memory updates (AdMem), regression-gated edits (GUARD), and representational anchoring in pretraining (Geometric Imprinting) converge on one shift: uncontrolled reuse hurts as often as it helps.
 
 The durable layer ahead is not a larger vector store. It is a **decision-control and verification layer**.
 
-## 06. The architecture we are building toward
+## 06. The architecture I am building toward
 
-Everything we built and cut over six months narrows to one architectural separation: keep prior beliefs out of initial discovery, and bring accumulated experience in afterward as falsifiable, source-linked checks.
+Everything I built and cut over six months narrows to one architectural separation: keep prior beliefs out of initial discovery, and bring accumulated experience in afterward as falsifiable, source-linked checks.
 
 <div class="wm-plate">
 <div class="wm-plate-head">
