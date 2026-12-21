@@ -2,9 +2,25 @@
 import Base from "../../layouts/Base.astro";
 import { getCollection } from "astro:content";
 
-const notes = (await getCollection("notes")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+// WM-TN-02 is a static page in public/, so it isn't in the notes collection.
+const staticNotes = [
+  {
+    href: "/notes/reader-after-this-one/",
+    date: new Date("2026-12-21"),
+    title: "The reader after this one",
+    description:
+      "How to carry evidence and unfinished searches through a model upgrade, and what happened when a small model's dead ends went to two stronger readers.",
+  },
+];
+const notes = [
+  ...(await getCollection("notes")).map((note) => ({
+    href: `/notes/${note.slug}/`,
+    date: note.data.pubDate,
+    title: note.data.title,
+    description: note.data.description,
+  })),
+  ...staticNotes,
+].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 ---
 
 <Base
@@ -26,11 +42,11 @@ const notes = (await getCollection("notes")).sort(
     <div class="prose-page">
       <div class="note-index">
         {notes.map((note) => (
-          <a href={`/notes/${note.slug}/`}>
-            <span class="meta">{note.data.pubDate.toISOString().slice(0, 10)}</span>
+          <a href={note.href}>
+            <span class="meta">{note.date.toISOString().slice(0, 10)}</span>
             <span>
-              <h2>{note.data.title}</h2>
-              <p>{note.data.description}</p>
+              <h2>{note.title}</h2>
+              <p>{note.description}</p>
             </span>
           </a>
         ))}
